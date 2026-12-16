@@ -1,4 +1,5 @@
 import BookingsCalendar from "@/components/features/bookings/bookings-calendar";
+import BookingSheet from "@/components/features/bookings/bookings-sheet";
 import Sidebar from "@/components/layout/sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -22,7 +23,7 @@ export default function Home() {
                 <h1>Overview</h1>
                 <p>Manage your weekly schedule and track performance.</p>
               </div>
-              <button>New Booking</button>
+              <BookingSheet />
             </div>
             <div className="flex h-25 justify-between gap-8 border border-green-500">
               <Card className="w-full">

@@ -9,7 +9,7 @@ import {
   startOfWeek,
   subWeeks,
 } from "date-fns";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 function getWeekData(referenceDate: Date = new Date()) {
   // 1. Garante o início na segunda-feira (1)
@@ -38,6 +38,8 @@ function getWeekData(referenceDate: Date = new Date()) {
   };
 }
 
+const INITIAL_HORARIOS = [9, 10, 11, 12, 13];
+
 function BookingsCalendar() {
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
@@ -46,8 +48,28 @@ function BookingsCalendar() {
     [currentDate],
   );
 
-  for (let i = 0; i < 3; i++) {
-    console.log(getWeekData());
+  const [horarios, setHorarios] = useState<number[]>(INITIAL_HORARIOS);
+  //
+  //   const INITIAL_HORARIOS = [9, 10, 11, 12, 13];
+  //
+  //   const horarios = [9, 10, 11, 12, 13];
+
+  const canDecrease = horarios.length > INITIAL_HORARIOS.length;
+  const canIncrease = horarios[horarios.length - 1] < 23;
+
+  function handleAddHour() {
+    setHorarios((prev) => {
+      const lastHour = prev[prev.length - 1];
+      if (lastHour >= 23) return prev;
+      return [...prev, lastHour + 1];
+    });
+  }
+
+  function handleRemoveHour() {
+    setHorarios((prev) => {
+      if (prev.length <= INITIAL_HORARIOS.length) return prev;
+      return prev.slice(0, -1);
+    });
   }
 
   return (
@@ -71,10 +93,45 @@ function BookingsCalendar() {
           <div>Canceled</div>
         </div>
       </div>
-      <div className="flex justify-between">
+      <div className="grid grid-cols-[72px_repeat(7,1fr)]">
+        {/* CÉLULA VAZIA */}
+        <div className="h-20 border border-black" />
+
+        {/* FILEIRA DE DIAS */}
         {days.map((day) => {
-          return <div key={day.date.toISOString()}>{day.dayNumber}</div>;
+          return (
+            <div
+              key={day.date.toISOString()}
+              className="flex items-center justify-center border border-black"
+            >
+              {day.dayNumber}
+            </div>
+          );
         })}
+
+        {/* FILEIRA DE HORARIOS */}
+        {horarios.map((horario) => (
+          <Fragment key={horario}>
+            <div className="h-24 border border-violet-500">{horario}</div>
+            {days.map((day) => (
+              <div
+                key={`${horario}-${day.date.toISOString()}`}
+                className="flex items-center justify-center border border-green-500"
+              >
+                Espaço
+              </div>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+      <div className="flex items-center justify-end gap-5">
+        <button onClick={handleRemoveHour} disabled={!canDecrease}>
+          -
+        </button>
+        <div>Horário</div>
+        <button onClick={handleAddHour} disabled={!canIncrease}>
+          +
+        </button>
       </div>
     </div>
   );
