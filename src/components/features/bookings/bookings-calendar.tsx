@@ -10,6 +10,7 @@ import {
   subWeeks,
 } from "date-fns";
 import { Fragment, useMemo, useState } from "react";
+import { BookingInterface, useBookings } from "./useBookings";
 
 function getWeekData(referenceDate: Date = new Date()) {
   // 1. Garante o início na segunda-feira (1)
@@ -41,6 +42,7 @@ function getWeekData(referenceDate: Date = new Date()) {
 const INITIAL_HORARIOS = [9, 10, 11, 12, 13];
 
 function BookingsCalendar() {
+  // DATAS
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
   const { weekNumber, days, monthYear } = useMemo(
@@ -48,11 +50,8 @@ function BookingsCalendar() {
     [currentDate],
   );
 
+  // HORARIOS
   const [horarios, setHorarios] = useState<number[]>(INITIAL_HORARIOS);
-  //
-  //   const INITIAL_HORARIOS = [9, 10, 11, 12, 13];
-  //
-  //   const horarios = [9, 10, 11, 12, 13];
 
   const canDecrease = horarios.length > INITIAL_HORARIOS.length;
   const canIncrease = horarios[horarios.length - 1] < 23;
@@ -72,8 +71,44 @@ function BookingsCalendar() {
     });
   }
 
+  // HORARIOS MARCADOS
+  const { bookings, setBookings } = useBookings();
+
+  const bookingsBySlot = useMemo(() => {
+    const map = new Map<string, BookingInterface>();
+
+    for (const booking of bookings) {
+      const key = `${booking.date}-${booking.hour}`;
+      map.set(key, booking);
+    }
+
+    return map;
+  }, [bookings]);
+
+  const visibleHorarios = useMemo(() => {
+    const minBase = Math.min(...horarios);
+    const maxBase = Math.max(...horarios);
+
+    const weekDates = new Set(
+      days.map((day) => format(day.date, "yyyy-MM-dd")),
+    );
+
+    const weekBookingHours = bookings
+      .filter((booking) => weekDates.has(booking.date))
+      .map((booking) => booking.hour);
+
+    const minHour = Math.min(minBase, ...weekBookingHours);
+    const maxHour = Math.max(maxBase, ...weekBookingHours);
+
+    // Gera uma sequência contínua (ex: 9..16) sem pular horas no meio
+    return Array.from(
+      { length: maxHour - minHour + 1 },
+      (_, index) => minHour + index,
+    );
+  }, [horarios, days, bookings]);
+
   return (
-    <div className="h-162 border border-blue-500">
+    <div className="border border-blue-500">
       <div className="flex justify-between">
         <div className="flex items-center gap-4">
           <h2 className="w-50 font-mono text-2xl font-semibold">{monthYear}</h2>
@@ -110,17 +145,29 @@ function BookingsCalendar() {
         })}
 
         {/* FILEIRA DE HORARIOS */}
-        {horarios.map((horario) => (
+        {visibleHorarios.map((horario) => (
           <Fragment key={horario}>
             <div className="h-24 border border-violet-500">{horario}</div>
-            {days.map((day) => (
-              <div
-                key={`${horario}-${day.date.toISOString()}`}
-                className="flex items-center justify-center border border-green-500"
-              >
-                Espaço
-              </div>
-            ))}
+            {/* FILEIRA DE HORARIOS MARCADOS */}
+            {days.map((day) => {
+              const dateKey = format(day.date, "yyyy-MM-dd");
+              const slotKey = `${dateKey}-${horario}`;
+              const booking = bookingsBySlot.get(slotKey);
+
+              return booking ? (
+                <div
+                  key={`${horario}-${day.date.toISOString()}`}
+                  className="flex items-center justify-center border border-green-500"
+                >
+                  {booking.clientName}
+                </div>
+              ) : (
+                <div
+                  key={`${horario}-${day.date.toISOString()}`}
+                  className="flex items-center justify-center border border-green-500"
+                />
+              );
+            })}
           </Fragment>
         ))}
       </div>

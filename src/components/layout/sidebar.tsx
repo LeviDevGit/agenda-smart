@@ -19,21 +19,21 @@ const navItems = [
 
 function Sidebar() {
   return (
-    <aside className="bg-popover min-h-full py-6 flex flex-col gap-8">
-      <div className="flex gap-3 px-6 items-center">
-        <div className="p-2 bg-primary rounded">
+    <aside className="sticky top-0 flex h-screen flex-col gap-8 bg-popover py-6">
+      <div className="flex items-center gap-3 px-6">
+        <div className="rounded bg-primary p-2">
           <CalendarRangeIcon className="text-primary-foreground" />
         </div>
         <div className="text-center">
-          <h1 className="text-primary font-bold tracking-tight text-3xl">
+          <h1 className="text-3xl font-bold tracking-tight text-primary">
             AgendaSmart
           </h1>
-          <h2 className="text-sm text-[#c7c4d7] font-semibold">
+          <h2 className="text-sm font-semibold text-[#c7c4d7]">
             Agendamento Corporativo
           </h2>
         </div>
       </div>
-      <div className="flex flex-col justify-between h-full">
+      <div className="flex h-full flex-col justify-between">
         <nav>
           <ul className="flex flex-col gap-1">
             {navItems.map((navLink) => (
@@ -42,8 +42,8 @@ function Sidebar() {
                   href={navLink.href}
                   className={
                     navLink.active
-                      ? "flex items-center gap-3 px-4 py-3 text-primary bg-secondary/20 border-l-2 border-primary active:scale-95 transition-transform w-full"
-                      : "flex items-center gap-3 px-4 py-3 text-[#c7c4d7] hover:text-foreground hover:bg-sidebar-accent duration-200 active:scale-95 transition-transform w-full"
+                      ? "flex w-full items-center gap-3 border-l-2 border-primary bg-secondary/20 px-4 py-3 text-primary transition-transform active:scale-95"
+                      : "flex w-full items-center gap-3 px-4 py-3 text-[#c7c4d7] transition-transform duration-200 hover:bg-sidebar-accent hover:text-foreground active:scale-95"
                   }
                 >
                   <navLink.icon /> {navLink.name}
@@ -53,7 +53,7 @@ function Sidebar() {
           </ul>
         </nav>
         <div className="px-4">
-          <div className="flex items-center gap-3 border border-sidebar-border rounded-lg bg-card hover:bg-[#393841] transition-colors px-4 py-3 cursor-pointer">
+          <div className="flex cursor-pointer items-center gap-3 rounded-lg border border-sidebar-border bg-card px-4 py-3 transition-colors hover:bg-[#393841]">
             <Avatar />
             <div>
               <h2>Admin User</h2>

@@ -5,9 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function Home() {
   return (
-    <div className="flex h-screen">
+    <div className="flex min-h-screen w-screen">
       <Sidebar />
-      <div className="h-full w-full">
+      <div className="w-full">
         <header className="border-outline-variant px-gutter sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-sidebar px-4">
           <div>Search</div>
           <div className="flex gap-4">
