@@ -41,7 +41,11 @@ function getWeekData(referenceDate: Date = new Date()) {
 
 const INITIAL_HORARIOS = [9, 10, 11, 12, 13];
 
-function BookingsCalendar() {
+interface BookingsCalendarProps {
+  bookings: BookingInterface[];
+}
+
+function BookingsCalendar({ bookings }: BookingsCalendarProps) {
   // DATAS
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
@@ -71,9 +75,6 @@ function BookingsCalendar() {
     });
   }
 
-  // HORARIOS MARCADOS
-  const { bookings, setBookings } = useBookings();
-
   const bookingsBySlot = useMemo(() => {
     const map = new Map<string, BookingInterface>();
 
@@ -94,8 +95,8 @@ function BookingsCalendar() {
     );
 
     const weekBookingHours = bookings
-      .filter((booking) => weekDates.has(booking.date))
-      .map((booking) => booking.hour);
+      .filter((booking: BookingInterface) => weekDates.has(booking.date))
+      .map((booking: BookingInterface) => booking.hour);
 
     const minHour = Math.min(minBase, ...weekBookingHours);
     const maxHour = Math.max(maxBase, ...weekBookingHours);

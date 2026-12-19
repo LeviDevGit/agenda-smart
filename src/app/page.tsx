@@ -1,9 +1,21 @@
+"use client";
+
 import BookingsCalendar from "@/components/features/bookings/bookings-calendar";
-import BookingSheet from "@/components/features/bookings/bookings-sheet";
+import BookingsSheet from "@/components/features/bookings/bookings-sheet";
+import {
+  BookingInterface,
+  useBookings,
+} from "@/components/features/bookings/useBookings";
 import Sidebar from "@/components/layout/sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function Home() {
+  const { bookings, setBookings } = useBookings();
+
+  function handleCreateBooking(newBooking: BookingInterface) {
+    setBookings((prev) => [...prev, newBooking]);
+  }
+
   return (
     <div className="flex min-h-screen w-screen">
       <Sidebar />
@@ -23,7 +35,7 @@ export default function Home() {
                 <h1>Overview</h1>
                 <p>Manage your weekly schedule and track performance.</p>
               </div>
-              <BookingSheet />
+              <BookingsSheet onCreateBooking={handleCreateBooking} />
             </div>
             <div className="flex h-25 justify-between gap-8 border border-green-500">
               <Card className="w-full">
@@ -46,7 +58,7 @@ export default function Home() {
               </Card>
             </div>
           </div>
-          <BookingsCalendar />
+          <BookingsCalendar bookings={bookings} />
         </main>
       </div>
     </div>
